@@ -84,7 +84,7 @@ export function zonedToInstant(date: LocalDate, minuteOfDay: number, zone: TimeZ
 	}
 	const day = utcDate(date).plus({ days: minuteOfDay === MINUTES_PER_DAY ? 1 : 0 });
 	const minute = minuteOfDay % MINUTES_PER_DAY;
-	return DateTime.fromObject(
+	const local = DateTime.fromObject(
 		{
 			year: day.year,
 			month: day.month,
@@ -93,7 +93,10 @@ export function zonedToInstant(date: LocalDate, minuteOfDay: number, zone: TimeZ
 			minute: minute % 60,
 		},
 		{ zone },
-	).toMillis() as Instant;
+	);
+	// Luxon's own pick for a repeated (fall-back) time depends on its offset guess, so choose explicitly.
+	const candidates = local.getPossibleOffsets().map((dt) => dt.toMillis());
+	return (candidates.length > 0 ? Math.min(...candidates) : local.toMillis()) as Instant;
 }
 
 export function localDateOf(instant: Instant, zone: TimeZone): LocalDate {
