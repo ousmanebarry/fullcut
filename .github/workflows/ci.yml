@@ -82,7 +82,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       # Realtime stays on for the live-calendar test.
-      - run: pnpm exec supabase start -x storage-api,imgproxy,studio,edge-runtime,logflare,vector,supavisor
+      - run: pnpm exec supabase start -x storage-api,imgproxy,mailpit,studio,edge-runtime,logflare,vector,supavisor
 
       - name: Point the app at the local stack
         run: |
